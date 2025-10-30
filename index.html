@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Control de Producción</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f3f7fb;
+      color: #222;
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 18px;
+      color: #1b3b6f;
+    }
+    .result-card {
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(20, 40, 80, 0.08);
+      padding: 18px;
+      margin-top: 18px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .result-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #eef3fb;
+    }
+    .label {
+      font-weight: 600;
+      width: 40%;
+    }
+    .rendimiento-bajo { color: #8b0000; font-weight: 700; }
+    .rendimiento-aceptable { color: #7a5e00; font-weight: 700; }
+    .rendimiento-excelente { color: #085f2f; font-weight: 700; }
+    .days-list {
+      margin: 10px 0 0 0;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 class="title">Control de Producción</h1>
+
+    <script>
+      let nombreOperario = prompt("Nombre del operario:").trim();
+      if (!nombreOperario) nombreOperario = "Operario sin nombre";
+
+      let registros = []; // para guardar la info de cada día
+
+      let diaIndex = 1;
+      do {
+        // pedir tipo de producto cada día
+        let tipoProducto = prompt(
+          `Día ${diaIndex} - Tipo de producto:\nA - Componente A\nB - Componente B\nC - Componente C`
+        );
+        if (!tipoProducto) tipoProducto = "A";
+        tipoProducto = tipoProducto.trim().toUpperCase();
+
+        let costoUnitario = 0;
+        let nombreProducto = "";
+        switch (tipoProducto) {
+          case "A":
+            costoUnitario = 5000;
+            nombreProducto = "Componente A";
+            break;
+          case "B":
+            costoUnitario = 7000;
+            nombreProducto = "Componente B";
+            break;
+          case "C":
+            costoUnitario = 10000;
+            nombreProducto = "Componente C";
+            break;
+          default:
+            costoUnitario = 5000;
+            nombreProducto = "Componente A (por defecto)";
+            tipoProducto = "A";
+            break;
+        }
+
+        let entrada = prompt(`Día ${diaIndex} - Cantidad de piezas producidas:`);
+        let piezas = parseInt(entrada, 10);
+        if (Number.isNaN(piezas) || piezas < 0) {
+          alert("Entrada inválida. Ingresa un número entero mayor o igual a 0.");
+          continue;
+        }
+
+        // guardamos todo del día
+        registros.push({
+          dia: diaIndex,
+          producto: nombreProducto,
+          tipo: tipoProducto,
+          piezas: piezas,
+          costoUnitario: costoUnitario,
+          subtotal: piezas * costoUnitario
+        });
+
+        diaIndex++;
+        let continuar = prompt("¿Desea registrar otro día? (si/no)").trim().toLowerCase();
+        if (continuar === "" || continuar === null) continuar = "no";
+        var seguir = continuar === "si" || continuar === "s" || continuar === "sí";
+      } while (seguir);
+
+      // cálculos finales
+      let totalPiezas = 0;
+      let costoTotal = 0;
+      for (let i = 0; i < registros.length; i++) {
+        totalPiezas += registros[i].piezas;
+        costoTotal += registros[i].subtotal;
+      }
+
+      let nivelRendimiento = "";
+      let claseRendimiento = "";
+      if (totalPiezas < 50) {
+        nivelRendimiento = "Bajo rendimiento";
+        claseRendimiento = "rendimiento-bajo";
+      } else if (totalPiezas <= 100) {
+        nivelRendimiento = "Rendimiento aceptable";
+        claseRendimiento = "rendimiento-aceptable";
+      } else {
+        nivelRendimiento = "Rendimiento excelente";
+        claseRendimiento = "rendimiento-excelente";
+      }
+
+      // mostrar resultados
+      let html = `
+        <div class="result-card">
+          <table class="result-table">
+            <tr><td class="label">Nombre del operario</td><td>${escapeHtml(nombreOperario)}</td></tr>
+            <tr><td class="label">Total de piezas producidas</td><td>${totalPiezas}</td></tr>
+            <tr><td class="label">Costo total de producción</td><td>$ ${formatNumber(costoTotal)}</td></tr>
+            <tr><td class="label">Nivel de rendimiento</td><td class="${claseRendimiento}">${nivelRendimiento}</td></tr>
+          </table>
+          <div>
+            <strong>Producción detallada:</strong>
+            <ol class="days-list">
+      `;
+
+      for (let j = 0; j < registros.length; j++) {
+        html += `<li>Día ${registros[j].dia}: ${registros[j].piezas} piezas de ${registros[j].producto} (código ${registros[j].tipo}) - Subtotal $${formatNumber(registros[j].subtotal)}</li>`;
+      }
+
+      html += `
+            </ol>
+          </div>
+        </div>
+      `;
+
+      document.write(html);
+
+      function formatNumber(n) {
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+    </script>
+  </main>
+</body>
+</html>
